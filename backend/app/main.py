@@ -1,16 +1,27 @@
-﻿from fastapi import FastAPI
+﻿from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
 from sqlalchemy import text
 from app.core.database import engine
 from app.core.events import event_bus
 from app.core.audit import log_event_to_audit
-from app.routers import auth, test_rbac
+from app.routers import auth, test_rbac, patients, appointments
 
 app = FastAPI(title="Leo HIS API", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 event_bus.subscribe("*", log_event_to_audit)
 
 app.include_router(auth.router)
 app.include_router(test_rbac.router)
+app.include_router(patients.router)
+app.include_router(appointments.router)
 
 @app.get("/")
 def read_root():

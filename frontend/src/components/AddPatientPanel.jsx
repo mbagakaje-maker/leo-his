@@ -1,0 +1,121 @@
+﻿import { useState } from 'react';
+import { api } from '../lib/api';
+
+const emptyForm = {
+  first_name: '', last_name: '', dob: '', gender: 'female',
+  phone: '', email: '', address: '', insurance_provider: '', policy_number: '',
+};
+
+export default function AddPatientPanel({ open, onClose, onCreated }) {
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  if (!open) return null;
+
+  const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      await api.createPatient(form);
+      setForm(emptyForm);
+      onCreated();
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className='fixed inset-0 z-50 flex justify-end'>
+      <div className='absolute inset-0 bg-black/30' onClick={onClose} />
+      <div className='relative w-full max-w-md bg-white h-full shadow-xl overflow-y-auto'>
+        <div className='px-6 py-4 border-b border-[var(--color-border)] flex items-center justify-between'>
+          <h2 className='text-lg font-semibold text-[var(--color-ink)]'>Register Patient</h2>
+          <button onClick={onClose} className='text-slate-400 hover:text-slate-600 text-xl leading-none'>&times;</button>
+        </div>
+
+        <form onSubmit={handleSubmit} className='p-6 space-y-4'>
+          <div className='grid grid-cols-2 gap-4'>
+            <div>
+              <label className='block text-sm font-medium text-slate-700 mb-1'>First name</label>
+              <input required value={form.first_name} onChange={update('first_name')}
+                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+            </div>
+            <div>
+              <label className='block text-sm font-medium text-slate-700 mb-1'>Last name</label>
+              <input required value={form.last_name} onChange={update('last_name')}
+                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+            </div>
+          </div>
+
+          <div className='grid grid-cols-2 gap-4'>
+            <div>
+              <label className='block text-sm font-medium text-slate-700 mb-1'>Date of birth</label>
+              <input type='date' required value={form.dob} onChange={update('dob')}
+                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+            </div>
+            <div>
+              <label className='block text-sm font-medium text-slate-700 mb-1'>Gender</label>
+              <select value={form.gender} onChange={update('gender')}
+                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'>
+                <option value='female'>Female</option>
+                <option value='male'>Male</option>
+                <option value='other'>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className='block text-sm font-medium text-slate-700 mb-1'>Phone</label>
+            <input value={form.phone} onChange={update('phone')}
+              className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+          </div>
+
+          <div>
+            <label className='block text-sm font-medium text-slate-700 mb-1'>Email</label>
+            <input type='email' value={form.email} onChange={update('email')}
+              className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+          </div>
+
+          <div>
+            <label className='block text-sm font-medium text-slate-700 mb-1'>Address</label>
+            <input value={form.address} onChange={update('address')}
+              className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+          </div>
+
+          <div className='grid grid-cols-2 gap-4'>
+            <div>
+              <label className='block text-sm font-medium text-slate-700 mb-1'>Insurance provider</label>
+              <input value={form.insurance_provider} onChange={update('insurance_provider')}
+                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+            </div>
+            <div>
+              <label className='block text-sm font-medium text-slate-700 mb-1'>Policy number</label>
+              <input value={form.policy_number} onChange={update('policy_number')}
+                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+            </div>
+          </div>
+
+          {error && <p className='text-sm text-[var(--color-status-critical)]'>{error}</p>}
+
+          <div className='flex gap-3 pt-2'>
+            <button type='button' onClick={onClose}
+              className='flex-1 py-2 text-sm font-medium text-slate-700 border border-[var(--color-border)] rounded-md hover:bg-slate-50'>
+              Cancel
+            </button>
+            <button type='submit' disabled={saving}
+              className='flex-1 py-2 text-sm font-medium text-white bg-[var(--color-primary)] rounded-md hover:bg-[var(--color-primary-hover)] disabled:opacity-50'>
+              {saving ? 'Saving...' : 'Register patient'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
