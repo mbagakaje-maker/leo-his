@@ -1,9 +1,13 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 from sqlalchemy import text
 from app.core.database import engine
+from app.core.events import event_bus
+from app.core.audit import log_event_to_audit
 from app.routers import auth, test_rbac
 
 app = FastAPI(title="Leo HIS API", version="0.1.0")
+
+event_bus.subscribe("*", log_event_to_audit)
 
 app.include_router(auth.router)
 app.include_router(test_rbac.router)
@@ -24,4 +28,3 @@ def db_health_check():
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
         return {"status": "unhealthy", "database": "disconnected", "error": str(e)}
-

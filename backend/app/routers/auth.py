@@ -5,6 +5,7 @@ from datetime import datetime
 from app.core.database import get_db
 from app.core.security import verify_password, hash_password
 from app.core.jwt import create_access_token
+from app.core.events import event_bus
 from app.models.system_user import SystemUser
 from app.schemas.auth import UserLogin, Token, UserCreate
 
@@ -26,6 +27,15 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
+    event_bus.publish(
+        event_type="user.created",
+        resource_type="system_user",
+        resource_id=str(user.id),
+        actor_id=str(user.id),
+        actor_role=user.role,
+        payload={"email": user.email, "role": user.role, "department": user.department},
+    )
+
     token = create_access_token({"sub": str(user.id), "role": user.role})
     return Token(access_token=token, role=user.role)
 
@@ -39,6 +49,15 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
 
     user.last_login = datetime.utcnow()
     db.commit()
+
+    event_bus.publish(
+        event_type="user.login",
+        resource_type="system_user",
+        resource_id=str(user.id),
+        actor_id=str(user.id),
+        actor_role=user.role,
+        payload={"email": user.email},
+    )
 
     token = create_access_token({"sub": str(user.id), "role": user.role})
     return Token(access_token=token, role=user.role)
