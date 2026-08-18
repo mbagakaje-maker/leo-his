@@ -1,31 +1,43 @@
 ﻿import { useState, useRef, useEffect } from 'react';
+import {
+  Users, Stethoscope, BedDouble, FlaskConical, ScanLine, Pill,
+  Wallet, Boxes, UserCog, ShieldCheck, BarChart3, Settings, Search,
+} from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
-  { key: 'reception', label: 'Reception' },
-  { key: 'opd', label: 'Outpatient' },
-  { key: 'ipd', label: 'Inpatient' },
-  { key: 'lab', label: 'Laboratory' },
-  { key: 'radiology', label: 'Radiology' },
-  { key: 'pharmacy', label: 'Pharmacy' },
-  { key: 'accounts', label: 'Accounts' },
-  { key: 'supply', label: 'Supply Chain' },
-  { key: 'hr', label: 'Human Resources' },
-  { key: 'admin', label: 'IT / Admin' },
-  { key: 'management', label: 'Management' },
+  { key: 'reception', label: 'Reception', icon: Users },
+  { key: 'opd', label: 'Outpatient', icon: Stethoscope },
+  { key: 'ipd', label: 'Inpatient', icon: BedDouble },
+  { key: 'lab', label: 'Laboratory', icon: FlaskConical },
+  { key: 'radiology', label: 'Radiology', icon: ScanLine },
+  { key: 'pharmacy', label: 'Pharmacy', icon: Pill },
+  { key: 'accounts', label: 'Accounts', icon: Wallet },
+  { key: 'supply', label: 'Supply Chain', icon: Boxes },
+  { key: 'hr', label: 'Human Resources', icon: UserCog },
+  { key: 'admin', label: 'IT / Admin', icon: ShieldCheck },
+  { key: 'management', label: 'Management', icon: BarChart3 },
 ];
 
-function SearchIcon() {
-  return (
-    <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
-      <circle cx='11' cy='11' r='7' />
-      <line x1='21' y1='21' x2='16.65' y2='16.65' />
-    </svg>
-  );
+async function defaultPatientSuggestions(term) {
+  const data = await api.listPatients(term);
+  return data.slice(0, 5).map((p) => ({
+    id: p.id,
+    label: p.first_name + ' ' + p.last_name,
+    sublabel: 'MRN ' + p.id.slice(0, 8),
+  }));
 }
 
-export default function AppShell({ children, activeModule = 'reception', userRole = 'reception', onSearch }) {
+export default function AppShell({
+  children,
+  activeModule = 'reception',
+  userRole = 'reception',
+  onSearch,
+  onNavigate,
+  searchPlaceholder = 'Search by name or MRN...',
+  searchSuggestions = defaultPatientSuggestions,
+}) {
   const { logout } = useAuth();
   const [value, setValue] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -44,13 +56,19 @@ export default function AppShell({ children, activeModule = 'reception', userRol
   }, []);
 
   useEffect(() => {
+    setValue('');
+    setSuggestions([]);
+    if (onSearch) onSearch('');
+  }, [activeModule]);
+
+  useEffect(() => {
     if (value.trim().length < 2) {
       setSuggestions([]);
       return;
     }
     const timer = setTimeout(() => {
-      api.listPatients(value).then((data) => {
-        setSuggestions(data.slice(0, 5));
+      searchSuggestions(value).then((results) => {
+        setSuggestions(results);
         setShowSuggestions(true);
       }).catch(() => setSuggestions([]));
     }, 250);
@@ -66,10 +84,9 @@ export default function AppShell({ children, activeModule = 'reception', userRol
     if (e.key === 'Enter') commitSearch(value);
   };
 
-  const handleSuggestionClick = (patient) => {
-    const fullName = patient.first_name + ' ' + patient.last_name;
-    setValue(fullName);
-    commitSearch(fullName);
+  const handleSuggestionClick = (item) => {
+    setValue(item.label);
+    commitSearch(item.label);
   };
 
   return (
@@ -78,20 +95,38 @@ export default function AppShell({ children, activeModule = 'reception', userRol
         <div className='h-16 flex items-center px-6 border-b border-[var(--color-border)]'>
           <span className='text-lg font-semibold text-[var(--color-primary)]'>Leo HIS</span>
         </div>
+
         <nav className='flex-1 overflow-y-auto py-4'>
           {NAV_ITEMS.map((item) => {
             const isActive = item.key === activeModule;
-            const linkClass = 'block px-6 py-2.5 text-sm font-medium border-l-2 ' +
+            const Icon = item.icon;
+            const linkClass = 'w-full flex items-center gap-3 text-left px-6 py-2.5 text-sm font-medium border-l-2 ' +
               (isActive
                 ? 'border-[var(--color-primary)] text-[var(--color-primary)] bg-blue-50'
                 : 'border-transparent text-slate-600 hover:bg-slate-50');
             return (
-              <a key={item.key} href='#' className={linkClass}>
+              <button key={item.key} onClick={() => onNavigate && onNavigate(item.key)} className={linkClass}>
+                <Icon size={16} strokeWidth={2} />
                 {item.label}
-              </a>
+              </button>
             );
           })}
         </nav>
+
+        <div className='border-t border-[var(--color-border)] py-2'>
+          <button
+            onClick={() => onNavigate && onNavigate('settings')}
+            className={
+              'w-full flex items-center gap-3 text-left px-6 py-2.5 text-sm font-medium border-l-2 ' +
+              (activeModule === 'settings'
+                ? 'border-[var(--color-primary)] text-[var(--color-primary)] bg-blue-50'
+                : 'border-transparent text-slate-600 hover:bg-slate-50')
+            }
+          >
+            <Settings size={16} strokeWidth={2} />
+            Settings
+          </button>
+        </div>
       </aside>
 
       <div className='flex-1 flex flex-col overflow-hidden'>
@@ -100,7 +135,7 @@ export default function AppShell({ children, activeModule = 'reception', userRol
             <div className='flex items-center border border-[var(--color-border)] rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-[var(--color-primary)]'>
               <input
                 type='text'
-                placeholder='Search by name or MRN...'
+                placeholder={searchPlaceholder}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -113,21 +148,21 @@ export default function AppShell({ children, activeModule = 'reception', userRol
                 aria-label='Search'
                 className='px-3 py-2 text-slate-400 hover:text-[var(--color-primary)] border-l border-[var(--color-border)]'
               >
-                <SearchIcon />
+                <Search size={16} strokeWidth={2} />
               </button>
             </div>
 
             {showSuggestions && suggestions.length > 0 && (
               <div className='absolute top-full left-0 right-0 mt-1 bg-white border border-[var(--color-border)] rounded-md shadow-lg z-10 overflow-hidden'>
-                {suggestions.map((p) => (
+                {suggestions.map((item) => (
                   <button
-                    key={p.id}
+                    key={item.id}
                     type='button'
-                    onClick={() => handleSuggestionClick(p)}
+                    onClick={() => handleSuggestionClick(item)}
                     className='w-full flex items-center justify-between px-3 py-2 text-sm text-left hover:bg-slate-50 border-b border-[var(--color-border)] last:border-0'
                   >
-                    <span className='font-medium text-[var(--color-ink)]'>{p.first_name} {p.last_name}</span>
-                    <span className='text-xs text-slate-400'>MRN {p.id.slice(0, 8)}</span>
+                    <span className='font-medium text-[var(--color-ink)]'>{item.label}</span>
+                    <span className='text-xs text-slate-400'>{item.sublabel}</span>
                   </button>
                 ))}
               </div>

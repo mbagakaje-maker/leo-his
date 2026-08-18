@@ -5,7 +5,7 @@ import AddPatientPanel from '../components/AddPatientPanel';
 import BookAppointmentModal from '../components/BookAppointmentModal';
 import { useAuth } from '../context/AuthContext';
 
-export default function Reception() {
+export default function Reception({ onNavigate }) {
   const { role } = useAuth();
   const [panelOpen, setPanelOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -19,7 +19,7 @@ export default function Reception() {
   };
 
   return (
-    <AppShell activeModule='reception' userRole={role} onSearch={setSearch}>
+    <AppShell activeModule='reception' userRole={role} onSearch={setSearch} onNavigate={onNavigate}>
       <div className='flex items-center justify-between'>
         <div>
           <h1 className='text-2xl font-semibold text-[var(--color-ink)]'>Reception</h1>
