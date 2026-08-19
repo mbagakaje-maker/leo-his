@@ -59,4 +59,14 @@ export const api = {
     request('/audit-logs/' + (action ? '?action=' + encodeURIComponent(action) : '')),
   downloadITReport: (period) =>
     downloadFile('/reports/it?period=' + period, 'leo-it-report-' + period + '.pdf'),
+  startEncounter: (payload) =>
+    request('/encounters/', { method: 'POST', body: JSON.stringify(payload) }),
+  listEncounters: (params = '') =>
+    request('/encounters/' + (params ? '?' + params : '')),
+  closeEncounter: (encounterId, payload) =>
+    request('/encounters/' + encounterId + '/close', { method: 'PATCH', body: JSON.stringify(payload) }),
+  recordObservation: (payload) =>
+    request('/observations/', { method: 'POST', body: JSON.stringify(payload) }),
+  listObservations: (params = '') =>
+    request('/observations/' + (params ? '?' + params : '')),
 };

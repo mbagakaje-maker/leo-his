@@ -20,6 +20,25 @@ const NAV_ITEMS = [
   { key: 'management', label: 'Management', icon: BarChart3 },
 ];
 
+const ALL_MODULES = NAV_ITEMS.map((i) => i.key);
+
+const ROLE_MODULES = {
+  sys_admin: ALL_MODULES,
+  sys_support: ALL_MODULES,
+  management: ALL_MODULES,
+  doctor: ['reception', 'opd', 'ipd', 'lab', 'radiology', 'pharmacy'],
+  clinical_officer: ['opd', 'ipd'],
+  nurse: ['opd', 'ipd', 'pharmacy'],
+  labtech: ['lab'],
+  radiologist: ['radiology'],
+  pharmacist: ['pharmacy', 'supply'],
+  physiotherapist: ['opd', 'ipd'],
+  accounts: ['accounts'],
+  reception: ['reception'],
+  hr: ['hr'],
+  supplychain: ['supply'],
+};
+
 async function defaultPatientSuggestions(term) {
   const data = await api.listPatients(term);
   return data.slice(0, 5).map((p) => ({
@@ -45,6 +64,9 @@ export default function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const searchRef = useRef(null);
+
+  const allowedModules = ROLE_MODULES[userRole] || ALL_MODULES;
+  const visibleNavItems = NAV_ITEMS.filter((item) => allowedModules.includes(item.key));
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -97,7 +119,7 @@ export default function AppShell({
         </div>
 
         <nav className='flex-1 overflow-y-auto py-4'>
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const isActive = item.key === activeModule;
             const Icon = item.icon;
             const linkClass = 'w-full flex items-center gap-3 text-left px-6 py-2.5 text-sm font-medium border-l-2 ' +
