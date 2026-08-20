@@ -1,7 +1,22 @@
 ﻿import { useState } from 'react';
 import { api } from '../lib/api';
 import VitalsPanel from './VitalsPanel';
+import OrdersPanel from './OrdersPanel';
 import PatientHistorySidebar from './PatientHistorySidebar';
+
+function StepHeader({ number, title, description }) {
+  return (
+    <div className='flex items-start gap-3 mb-2'>
+      <div className='w-6 h-6 rounded-full bg-[var(--color-primary)] text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5'>
+        {number}
+      </div>
+      <div>
+        <p className='text-sm font-semibold text-[var(--color-ink)]'>{title}</p>
+        {description && <p className='text-xs text-slate-500'>{description}</p>}
+      </div>
+    </div>
+  );
+}
 
 export default function ConsultationModal({ encounter, patient, onClose, onCompleted }) {
   const [subjective, setSubjective] = useState('');
@@ -50,82 +65,96 @@ export default function ConsultationModal({ encounter, patient, onClose, onCompl
             <p className='text-sm text-slate-500 mt-0.5'>{patient?.first_name} {patient?.last_name} &middot; {encounter.department}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className='p-6 space-y-5'>
-            <VitalsPanel patientId={encounter.patient_id} encounterId={encounter.id} />
+          <form onSubmit={handleSubmit} className='p-6 space-y-6'>
 
-            <div>
-              <label className='block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1'>
-                Subjective &mdash; patient's reported symptoms
-              </label>
-              <textarea
-                rows={3}
-                value={subjective}
-                onChange={(e) => setSubjective(e.target.value)}
-                placeholder="Patient reports... (in their own words / history of presenting complaint)"
-                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
-              />
-            </div>
+            <section>
+              <StepHeader number='1' title='Vital Signs' description='Recorded at the start of the visit' />
+              <div className='ml-9'>
+                <VitalsPanel patientId={encounter.patient_id} encounterId={encounter.id} />
+              </div>
+            </section>
 
-            <div>
-              <label className='block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1'>
-                Objective &mdash; examination findings
-              </label>
-              <textarea
-                rows={3}
-                value={objectiveNotes}
-                onChange={(e) => setObjectiveNotes(e.target.value)}
-                placeholder='Physical exam findings beyond vitals recorded above...'
-                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
-              />
-            </div>
-
-            <div>
-              <label className='block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1'>
-                Assessment &mdash; clinical interpretation
-              </label>
-              <textarea
-                rows={2}
-                value={assessment}
-                onChange={(e) => setAssessment(e.target.value)}
-                placeholder='Clinical reasoning, differential diagnoses considered...'
-                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
-              />
-            </div>
-
-            <div className='grid grid-cols-3 gap-3'>
-              <div className='col-span-2'>
-                <label className='block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1'>Diagnosis</label>
-                <input
-                  required
-                  value={diagnosis}
-                  onChange={(e) => setDiagnosis(e.target.value)}
-                  placeholder='e.g. Acute upper respiratory infection'
-                  className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
+            <section>
+              <StepHeader number='2' title='Subjective' description="Patient's reported symptoms, in their own words" />
+              <div className='ml-9'>
+                <textarea
+                  rows={3}
+                  value={subjective}
+                  onChange={(e) => setSubjective(e.target.value)}
+                  placeholder='Presenting complaint, history, relevant background...'
+                  className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
                 />
               </div>
-              <div>
-                <label className='block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1'>ICD-10 code</label>
-                <input
-                  value={diagnosisCode}
-                  onChange={(e) => setDiagnosisCode(e.target.value)}
-                  placeholder='e.g. J06.9'
-                  className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] font-mono'
+            </section>
+
+            <section>
+              <StepHeader number='3' title='Objective' description='Physical examination findings' />
+              <div className='ml-9'>
+                <textarea
+                  rows={3}
+                  value={objectiveNotes}
+                  onChange={(e) => setObjectiveNotes(e.target.value)}
+                  placeholder='Examination findings beyond the vitals recorded in Step 1...'
+                  className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
                 />
               </div>
-            </div>
+            </section>
 
-            <div>
-              <label className='block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1'>
-                Plan &mdash; treatment, referrals, follow-up
-              </label>
-              <textarea
-                rows={3}
-                value={plan}
-                onChange={(e) => setPlan(e.target.value)}
-                placeholder='Prescriptions, lab orders, referrals, follow-up instructions...'
-                className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
-              />
-            </div>
+            <section>
+              <StepHeader number='4' title='Assessment' description="Clinician's clinical interpretation" />
+              <div className='ml-9'>
+                <textarea
+                  rows={2}
+                  value={assessment}
+                  onChange={(e) => setAssessment(e.target.value)}
+                  placeholder='Clinical reasoning, differential diagnoses considered...'
+                  className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
+                />
+              </div>
+            </section>
+
+            <section>
+              <StepHeader number='5' title='Diagnosis' description='Conclusion of the assessment above' />
+              <div className='ml-9 grid grid-cols-3 gap-3'>
+                <div className='col-span-2'>
+                  <input
+                    required
+                    value={diagnosis}
+                    onChange={(e) => setDiagnosis(e.target.value)}
+                    placeholder='e.g. Acute upper respiratory infection'
+                    className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
+                  />
+                </div>
+                <div>
+                  <input
+                    value={diagnosisCode}
+                    onChange={(e) => setDiagnosisCode(e.target.value)}
+                    placeholder='ICD-10, e.g. J06.9'
+                    className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] font-mono'
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <StepHeader number='6' title='Plan' description='Treatment approach, referrals, follow-up instructions' />
+              <div className='ml-9'>
+                <textarea
+                  rows={3}
+                  value={plan}
+                  onChange={(e) => setPlan(e.target.value)}
+                  placeholder='What will be done for this patient...'
+                  className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] resize-none'
+                />
+              </div>
+            </section>
+
+            <section>
+              <StepHeader number='7' title='Orders' description='Actionable items carrying out the plan above' />
+              <div className='ml-9'>
+                <OrdersPanel patientId={encounter.patient_id} encounterId={encounter.id} />
+              </div>
+            </section>
 
             {error && <p className='text-sm text-[var(--color-status-critical)]'>{error}</p>}
 

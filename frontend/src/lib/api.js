@@ -47,10 +47,20 @@ export const api = {
     request('/patients/' + (search ? '?search=' + encodeURIComponent(search) : '')),
   createPatient: (payload) =>
     request('/patients/', { method: 'POST', body: JSON.stringify(payload) }),
+  checkDuplicatePatient: (firstName, lastName, dob) =>
+    request('/patients/check-duplicate?first_name=' + encodeURIComponent(firstName) + '&last_name=' + encodeURIComponent(lastName) + '&dob=' + dob),
   createAppointment: (payload) =>
     request('/appointments/', { method: 'POST', body: JSON.stringify(payload) }),
-  listAppointments: (patientId) =>
-    request('/appointments/?patient_id=' + patientId),
+  listAppointments: (params = '') =>
+    request('/appointments/' + (params ? '?' + params : '')),
+  checkInAppointment: (appointmentId) =>
+    request('/appointments/' + appointmentId + '/check-in', { method: 'PATCH' }),
+  rescheduleAppointment: (appointmentId, payload) =>
+    request('/appointments/' + appointmentId + '/reschedule', { method: 'PATCH', body: JSON.stringify(payload) }),
+  cancelAppointment: (appointmentId) =>
+    request('/appointments/' + appointmentId + '/cancel', { method: 'PATCH' }),
+  markNoShow: (appointmentId) =>
+    request('/appointments/' + appointmentId + '/no-show', { method: 'PATCH' }),
   listUsers: () =>
     request('/users/'),
   toggleUserStatus: (userId) =>
@@ -59,6 +69,8 @@ export const api = {
     request('/audit-logs/' + (action ? '?action=' + encodeURIComponent(action) : '')),
   downloadITReport: (period) =>
     downloadFile('/reports/it?period=' + period, 'leo-it-report-' + period + '.pdf'),
+  downloadReceptionReport: (period) =>
+    downloadFile('/reports/reception?period=' + period, 'leo-reception-report-' + period + '.pdf'),
   startEncounter: (payload) =>
     request('/encounters/', { method: 'POST', body: JSON.stringify(payload) }),
   listEncounters: (params = '') =>
@@ -69,4 +81,8 @@ export const api = {
     request('/observations/', { method: 'POST', body: JSON.stringify(payload) }),
   listObservations: (params = '') =>
     request('/observations/' + (params ? '?' + params : '')),
+  createOrder: (payload) =>
+    request('/orders/', { method: 'POST', body: JSON.stringify(payload) }),
+  listOrders: (params = '') =>
+    request('/orders/' + (params ? '?' + params : '')),
 };

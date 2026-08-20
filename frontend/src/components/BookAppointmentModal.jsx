@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { api } from '../lib/api';
 
 const DEPARTMENTS = ['Outpatient', 'Inpatient', 'Laboratory', 'Radiology', 'Pharmacy', 'Accounts'];
@@ -6,11 +6,21 @@ const TYPES = ['consultation', 'followup', 'procedure'];
 
 export default function BookAppointmentModal({ patient, onClose, onBooked }) {
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
+  const [practitionerId, setPractitionerId] = useState('');
+  const [reason, setReason] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [type, setType] = useState(TYPES[0]);
+  const [doctors, setDoctors] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!patient) return;
+    api.listUsers().then((users) => {
+      setDoctors(users.filter((u) => u.role === 'doctor' || u.role === 'clinical_officer'));
+    }).catch(() => {});
+  }, [patient]);
 
   if (!patient) return null;
 
@@ -21,7 +31,9 @@ export default function BookAppointmentModal({ patient, onClose, onBooked }) {
     try {
       await api.createAppointment({
         patient_id: patient.id,
+        practitioner_id: practitionerId || null,
         department,
+        reason,
         appointment_date: date,
         appointment_time: time,
         type,
@@ -51,6 +63,21 @@ export default function BookAppointmentModal({ patient, onClose, onBooked }) {
               className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'>
               {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
+          </div>
+
+          <div>
+            <label className='block text-sm font-medium text-slate-700 mb-1'>Provider</label>
+            <select value={practitionerId} onChange={(e) => setPractitionerId(e.target.value)}
+              className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'>
+              <option value=''>Any available provider</option>
+              {doctors.map((d) => <option key={d.id} value={d.id}>{d.email} ({d.role})</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label className='block text-sm font-medium text-slate-700 mb-1'>Reason for visit</label>
+            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder='e.g. Follow-up on blood pressure'
+              className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
           </div>
 
           <div className='grid grid-cols-2 gap-4'>

@@ -10,18 +10,24 @@ export default function AddPatientPanel({ open, onClose, onCreated }) {
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [duplicates, setDuplicates] = useState([]);
+  const [confirmedProceed, setConfirmedProceed] = useState(false);
 
   if (!open) return null;
 
-  const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+  const update = (field) => (e) => {
+    setForm({ ...form, [field]: e.target.value });
+    setDuplicates([]);
+    setConfirmedProceed(false);
+  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
+  const doCreate = async () => {
     setSaving(true);
     try {
       await api.createPatient(form);
       setForm(emptyForm);
+      setDuplicates([]);
+      setConfirmedProceed(false);
       onCreated();
       onClose();
     } catch (err) {
@@ -29,6 +35,25 @@ export default function AddPatientPanel({ open, onClose, onCreated }) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!confirmedProceed) {
+      try {
+        const matches = await api.checkDuplicatePatient(form.first_name, form.last_name, form.dob);
+        if (matches.length > 0) {
+          setDuplicates(matches);
+          return;
+        }
+      } catch {
+        // if duplicate check fails, proceed anyway rather than blocking registration
+      }
+    }
+
+    doCreate();
   };
 
   return (
@@ -39,6 +64,31 @@ export default function AddPatientPanel({ open, onClose, onCreated }) {
           <h2 className='text-lg font-semibold text-[var(--color-ink)]'>Register Patient</h2>
           <button onClick={onClose} className='text-slate-400 hover:text-slate-600 text-xl leading-none'>&times;</button>
         </div>
+
+        {duplicates.length > 0 && (
+          <div className='mx-6 mt-4 bg-[var(--color-status-pending-bg)] border border-[var(--color-status-pending)] rounded-md p-4'>
+            <p className='text-sm font-medium text-[var(--color-status-pending)] mb-2'>
+              Possible existing record{duplicates.length > 1 ? 's' : ''} found
+            </p>
+            <p className='text-xs text-slate-600 mb-3'>
+              A patient with the same name and date of birth already exists. Please confirm this is a different person before creating a new record.
+            </p>
+            <div className='space-y-1.5 mb-3'>
+              {duplicates.map((d) => (
+                <div key={d.id} className='text-xs bg-white border border-[var(--color-border)] rounded px-2 py-1.5'>
+                  {d.first_name} {d.last_name} &middot; MRN {d.id.slice(0, 8)} &middot; {d.phone || 'no phone on file'}
+                </div>
+              ))}
+            </div>
+            <button
+              type='button'
+              onClick={() => { setConfirmedProceed(true); setDuplicates([]); doCreate(); }}
+              className='text-xs font-medium text-[var(--color-primary)] hover:underline'
+            >
+              This is a different person &mdash; register anyway
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className='p-6 space-y-4'>
           <div className='grid grid-cols-2 gap-4'>
@@ -104,16 +154,18 @@ export default function AddPatientPanel({ open, onClose, onCreated }) {
 
           {error && <p className='text-sm text-[var(--color-status-critical)]'>{error}</p>}
 
-          <div className='flex gap-3 pt-2'>
-            <button type='button' onClick={onClose}
-              className='flex-1 py-2 text-sm font-medium text-slate-700 border border-[var(--color-border)] rounded-md hover:bg-slate-50'>
-              Cancel
-            </button>
-            <button type='submit' disabled={saving}
-              className='flex-1 py-2 text-sm font-medium text-white bg-[var(--color-primary)] rounded-md hover:bg-[var(--color-primary-hover)] disabled:opacity-50'>
-              {saving ? 'Saving...' : 'Register patient'}
-            </button>
-          </div>
+          {duplicates.length === 0 && (
+            <div className='flex gap-3 pt-2'>
+              <button type='button' onClick={onClose}
+                className='flex-1 py-2 text-sm font-medium text-slate-700 border border-[var(--color-border)] rounded-md hover:bg-slate-50'>
+                Cancel
+              </button>
+              <button type='submit' disabled={saving}
+                className='flex-1 py-2 text-sm font-medium text-white bg-[var(--color-primary)] rounded-md hover:bg-[var(--color-primary-hover)] disabled:opacity-50'>
+                {saving ? 'Saving...' : 'Register patient'}
+              </button>
+            </div>
+          )}
         </form>
       </div>
     </div>

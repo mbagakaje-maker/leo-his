@@ -1,6 +1,6 @@
 ﻿from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import or_, and_
 from typing import List, Optional
 
 from app.core.database import get_db
@@ -28,6 +28,16 @@ def create_patient(payload: PatientCreate, db: Session = Depends(get_db), user: 
     )
 
     return patient
+
+@router.get('/check-duplicate', response_model=List[PatientOut])
+def check_duplicate(first_name: str, last_name: str, dob: str, db: Session = Depends(get_db), user: dict = Depends(get_current_user)):
+    return db.query(Patient).filter(
+        and_(
+            Patient.first_name.ilike(first_name),
+            Patient.last_name.ilike(last_name),
+            Patient.dob == dob,
+        )
+    ).all()
 
 @router.get('/', response_model=List[PatientOut])
 def list_patients(search: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(get_current_user)):

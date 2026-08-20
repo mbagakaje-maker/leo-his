@@ -22,7 +22,7 @@ const VISIT_TYPE_LABELS = {
   procedure: 'Procedure',
 };
 
-export default function EncounterList({ refreshKey, onOpenConsultation }) {
+export default function EncounterList({ refreshKey, search = '', onOpenConsultation }) {
   const [encounters, setEncounters] = useState([]);
   const [patients, setPatients] = useState({});
   const [loading, setLoading] = useState(true);
@@ -47,10 +47,28 @@ export default function EncounterList({ refreshKey, onOpenConsultation }) {
   if (loading) return <p className='text-sm text-slate-500 mt-6'>Loading queue...</p>;
   if (error) return <p className='text-sm text-[var(--color-status-critical)] mt-6'>{error}</p>;
 
+  const term = search.trim().toLowerCase();
+  const filtered = term
+    ? encounters.filter((enc) => {
+        const patient = patients[enc.patient_id];
+        if (!patient) return false;
+        const fullName = (patient.first_name + ' ' + patient.last_name).toLowerCase();
+        return fullName.includes(term);
+      })
+    : encounters;
+
   if (encounters.length === 0) {
     return (
       <div className='mt-6 border border-dashed border-[var(--color-border)] rounded-lg p-10 text-center'>
         <p className='text-sm text-slate-500'>No patients in queue. Start a consultation from the button above.</p>
+      </div>
+    );
+  }
+
+  if (filtered.length === 0) {
+    return (
+      <div className='mt-6 border border-dashed border-[var(--color-border)] rounded-lg p-10 text-center'>
+        <p className='text-sm text-slate-500'>No one in the queue matches "{search}".</p>
       </div>
     );
   }
@@ -70,7 +88,7 @@ export default function EncounterList({ refreshKey, onOpenConsultation }) {
           </tr>
         </thead>
         <tbody>
-          {encounters.map((enc) => {
+          {filtered.map((enc) => {
             const patient = patients[enc.patient_id];
             const waitMin = waitingMinutes(enc.started_at);
             return (

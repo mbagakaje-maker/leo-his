@@ -12,6 +12,7 @@ export default function Outpatient({ onNavigate }) {
   const [activePatient, setActivePatient] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [toast, setToast] = useState('');
+  const [search, setSearch] = useState('');
 
   const showToast = (msg) => {
     setToast(msg);
@@ -21,12 +22,8 @@ export default function Outpatient({ onNavigate }) {
   const canPractice = role === 'doctor' || role === 'clinical_officer';
 
   return (
-    <AppShell activeModule='opd' userRole={role} onNavigate={onNavigate}>
-      <div className='flex items-center justify-between'>
-        <div>
-          <h1 className='text-2xl font-semibold text-[var(--color-ink)]'>Outpatient</h1>
-          <p className='text-sm text-slate-600 mt-1'>Consultations, diagnosis, and clinical outcomes</p>
-        </div>
+    <AppShell activeModule='opd' userRole={role} onNavigate={onNavigate} onSearch={setSearch} searchPlaceholder='Filter queue by patient name...'>
+      <div className='flex items-center justify-end'>
         {canPractice && (
           <button
             onClick={() => setStartOpen(true)}
@@ -51,6 +48,7 @@ export default function Outpatient({ onNavigate }) {
 
       <EncounterList
         refreshKey={refreshKey}
+        search={search}
         onOpenConsultation={(enc, patient) => { setActiveConsultation(enc); setActivePatient(patient); }}
       />
 
