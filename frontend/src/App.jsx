@@ -5,12 +5,14 @@ import Reception from './pages/Reception';
 import StaffRegister from './pages/StaffRegister';
 import Settings from './pages/Settings';
 import Outpatient from './pages/Outpatient';
+import Pharmacy from './pages/Pharmacy';
 
 const PAGES = {
   reception: Reception,
   admin: StaffRegister,
   settings: Settings,
   opd: Outpatient,
+  pharmacy: Pharmacy,
 };
 
 const DEFAULT_LANDING = {
@@ -21,13 +23,13 @@ const DEFAULT_LANDING = {
   nurse: 'opd',
   labtech: 'opd',
   radiologist: 'opd',
-  pharmacist: 'opd',
+  pharmacist: 'pharmacy',
   physiotherapist: 'opd',
   management: 'reception',
   accounts: 'reception',
   reception: 'reception',
   hr: 'reception',
-  supplychain: 'reception',
+  supplychain: 'pharmacy',
 };
 
 function AppContent() {

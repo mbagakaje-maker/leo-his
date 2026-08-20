@@ -1,0 +1,94 @@
+﻿import { useEffect, useState } from 'react';
+import { api } from '../lib/api';
+
+export default function PrescriptionsPanel({ patientId, encounterId }) {
+  const [prescriptions, setPrescriptions] = useState([]);
+  const [medName, setMedName] = useState('');
+  const [dosage, setDosage] = useState('');
+  const [frequency, setFrequency] = useState('');
+  const [route, setRoute] = useState('oral');
+  const [quantity, setQuantity] = useState(1);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const load = () => {
+    api.listMedications('patient_id=' + patientId).then((all) => {
+      setPrescriptions(all.filter((m) => m.encounter_id === encounterId));
+    }).catch(() => {});
+  };
+
+  useEffect(load, [encounterId]);
+
+  const handleAdd = async () => {
+    if (!medName.trim()) return;
+    setError('');
+    setSaving(true);
+    try {
+      await api.prescribeMedication({
+        patient_id: patientId,
+        encounter_id: encounterId,
+        medication_name: medName,
+        dosage,
+        frequency,
+        route,
+        quantity: Number(quantity),
+      });
+      setMedName('');
+      setDosage('');
+      setFrequency('');
+      setQuantity(1);
+      load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className='border border-[var(--color-border)] rounded-md p-4'>
+      <p className='text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3'>Prescriptions</p>
+
+      {prescriptions.length > 0 && (
+        <div className='space-y-1.5 mb-3'>
+          {prescriptions.map((m) => (
+            <div key={m.id} className='flex items-center justify-between text-xs bg-slate-50 rounded px-2 py-1.5'>
+              <span className='text-slate-700'>
+                <span className='font-medium'>{m.medication_name}</span>
+                {m.dosage && ' — ' + m.dosage}
+                {m.frequency && ', ' + m.frequency}
+                {' × ' + m.quantity}
+              </span>
+              <span className='text-slate-400 capitalize'>{m.status}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className='grid grid-cols-2 gap-2 mb-2'>
+        <input value={medName} onChange={(e) => setMedName(e.target.value)} placeholder='Medication name'
+          className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+        <input value={dosage} onChange={(e) => setDosage(e.target.value)} placeholder='Dosage, e.g. 500mg'
+          className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+      </div>
+      <div className='grid grid-cols-3 gap-2 mb-2'>
+        <input value={frequency} onChange={(e) => setFrequency(e.target.value)} placeholder='Frequency, e.g. TDS'
+          className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+        <select value={route} onChange={(e) => setRoute(e.target.value)}
+          className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'>
+          <option value='oral'>Oral</option>
+          <option value='iv'>IV</option>
+          <option value='im'>IM</option>
+          <option value='topical'>Topical</option>
+        </select>
+        <input type='number' min='1' value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder='Qty'
+          className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+      </div>
+      <button type='button' onClick={handleAdd} disabled={saving}
+        className='px-3 py-1.5 text-xs font-medium text-white bg-[var(--color-primary)] rounded-md hover:bg-[var(--color-primary-hover)] disabled:opacity-50'>
+        {saving ? 'Adding...' : 'Add prescription'}
+      </button>
+      {error && <p className='text-xs text-[var(--color-status-critical)] mt-2'>{error}</p>}
+    </div>
+  );
+}

@@ -85,4 +85,16 @@ export const api = {
     request('/orders/', { method: 'POST', body: JSON.stringify(payload) }),
   listOrders: (params = '') =>
     request('/orders/' + (params ? '?' + params : '')),
+  prescribeMedication: (payload) =>
+    request('/medications/', { method: 'POST', body: JSON.stringify(payload) }),
+  listMedications: (params = '') =>
+    request('/medications/' + (params ? '?' + params : '')),
+  dispenseMedication: (medId) =>
+    request('/medications/' + medId + '/dispense', { method: 'PATCH' }),
+  cancelMedication: (medId) =>
+    request('/medications/' + medId + '/cancel', { method: 'PATCH' }),
+  listInventory: () =>
+    request('/inventory/'),
+  addInventoryItem: (payload) =>
+    request('/inventory/', { method: 'POST', body: JSON.stringify(payload) }),
 };

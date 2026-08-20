@@ -2,6 +2,7 @@
 import { api } from '../lib/api';
 import VitalsPanel from './VitalsPanel';
 import OrdersPanel from './OrdersPanel';
+import PrescriptionsPanel from './PrescriptionsPanel';
 import PatientHistorySidebar from './PatientHistorySidebar';
 
 function StepHeader({ number, title, description }) {
@@ -150,7 +151,14 @@ export default function ConsultationModal({ encounter, patient, onClose, onCompl
             </section>
 
             <section>
-              <StepHeader number='7' title='Orders' description='Actionable items carrying out the plan above' />
+              <StepHeader number='7' title='Prescriptions' description='Medications to be dispensed by pharmacy' />
+              <div className='ml-9'>
+                <PrescriptionsPanel patientId={encounter.patient_id} encounterId={encounter.id} />
+              </div>
+            </section>
+
+            <section>
+              <StepHeader number='8' title='Orders' description='Lab tests, imaging, or referrals to other departments' />
               <div className='ml-9'>
                 <OrdersPanel patientId={encounter.patient_id} encounterId={encounter.id} />
               </div>
