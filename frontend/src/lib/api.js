@@ -103,4 +103,16 @@ export const api = {
     request('/inventory/', { method: 'POST', body: JSON.stringify(payload) }),
   listFormulary: (search = '') =>
     request('/formulary/' + (search ? '?search=' + encodeURIComponent(search) : '')),
+  createLabRequest: (payload) =>
+    request('/labs/', { method: 'POST', body: JSON.stringify(payload) }),
+  listLabRequests: (params = '') =>
+    request('/labs/' + (params ? '?' + params : '')),
+  collectLabSample: (labId) =>
+    request('/labs/' + labId + '/collect', { method: 'PATCH' }),
+  enterLabResult: (labId, payload) =>
+    request('/labs/' + labId + '/result', { method: 'PATCH', body: JSON.stringify(payload) }),
+  releaseLabResult: (labId) =>
+    request('/labs/' + labId + '/release', { method: 'PATCH' }),
+  cancelLabRequest: (labId) =>
+    request('/labs/' + labId + '/cancel', { method: 'PATCH' }),
 };

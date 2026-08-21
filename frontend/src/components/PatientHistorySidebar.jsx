@@ -20,6 +20,7 @@ const VITAL_LABELS = {
 export default function PatientHistorySidebar({ patientId, currentEncounterId }) {
   const [encounters, setEncounters] = useState([]);
   const [observations, setObservations] = useState([]);
+  const [labResults, setLabResults] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,10 +29,12 @@ export default function PatientHistorySidebar({ patientId, currentEncounterId })
     Promise.all([
       api.listEncounters('patient_id=' + patientId),
       api.listObservations('patient_id=' + patientId),
+      api.listLabRequests('patient_id=' + patientId),
     ])
-      .then(([encs, obs]) => {
+      .then(([encs, obs, labs]) => {
         setEncounters(encs.filter((e) => e.id !== currentEncounterId && e.status === 'finished'));
         setObservations(obs);
+        setLabResults(labs.filter((l) => l.status === 'released'));
       })
       .finally(() => setLoading(false));
   }, [patientId]);
@@ -61,6 +64,27 @@ export default function PatientHistorySidebar({ patientId, currentEncounterId })
               <span className={'font-medium ' + (v.abnormal ? 'text-[var(--color-status-critical)]' : 'text-slate-700')}>
                 {v.value} {v.unit}
               </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className='text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3'>Lab Results</p>
+      {labResults.length === 0 ? (
+        <p className='text-xs text-slate-400 mb-5'>No released lab results.</p>
+      ) : (
+        <div className='space-y-2 mb-5'>
+          {labResults.slice(0, 6).map((l) => (
+            <div key={l.id} className='bg-white border border-[var(--color-border)] rounded-md p-2.5'>
+              <div className='flex items-center justify-between mb-1'>
+                <span className='text-xs font-medium text-[var(--color-ink)]'>{l.test_name}</span>
+                <span className='text-xs text-slate-400'>{formatDate(l.released_at)}</span>
+              </div>
+              <p className={'text-xs ' + (l.critical ? 'text-[var(--color-status-critical)] font-semibold' : l.abnormal ? 'text-[var(--color-status-pending)]' : 'text-slate-600')}>
+                {l.result_value} {l.result_unit}
+                {l.critical && ' — CRITICAL'}
+                {!l.critical && l.abnormal && ' — Abnormal'}
+              </p>
             </div>
           ))}
         </div>

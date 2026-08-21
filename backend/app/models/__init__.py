@@ -8,3 +8,4 @@ from app.models.encounter_order import EncounterOrder
 from app.models.inventory_item import InventoryItem
 from app.models.medication_request import MedicationRequest
 from app.models.formulary_item import FormularyItem
+from app.models.lab_request import LabRequest

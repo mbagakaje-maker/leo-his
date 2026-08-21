@@ -6,6 +6,7 @@ import StaffRegister from './pages/StaffRegister';
 import Settings from './pages/Settings';
 import Outpatient from './pages/Outpatient';
 import Pharmacy from './pages/Pharmacy';
+import Laboratory from './pages/Laboratory';
 
 const PAGES = {
   reception: Reception,
@@ -13,6 +14,7 @@ const PAGES = {
   settings: Settings,
   opd: Outpatient,
   pharmacy: Pharmacy,
+  lab: Laboratory,
 };
 
 const DEFAULT_LANDING = {
@@ -21,7 +23,7 @@ const DEFAULT_LANDING = {
   doctor: 'reception',
   clinical_officer: 'opd',
   nurse: 'opd',
-  labtech: 'opd',
+  labtech: 'lab',
   radiologist: 'opd',
   pharmacist: 'pharmacy',
   physiotherapist: 'opd',
