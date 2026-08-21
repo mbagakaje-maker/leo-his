@@ -13,6 +13,7 @@ class PatientCreate(BaseModel):
     address: Optional[str] = None
     insurance_provider: Optional[str] = None
     policy_number: Optional[str] = None
+    allergies: Optional[str] = None
 
 class PatientOut(BaseModel):
     id: UUID
@@ -25,6 +26,7 @@ class PatientOut(BaseModel):
     address: Optional[str] = None
     insurance_provider: Optional[str] = None
     policy_number: Optional[str] = None
+    allergies: Optional[str] = None
     created_at: datetime
 
     class Config:

@@ -89,6 +89,10 @@ export const api = {
     request('/medications/', { method: 'POST', body: JSON.stringify(payload) }),
   listMedications: (params = '') =>
     request('/medications/' + (params ? '?' + params : '')),
+  safetyCheckMedication: (medId) =>
+    request('/medications/' + medId + '/safety-check'),
+  verifyMedication: (medId) =>
+    request('/medications/' + medId + '/verify', { method: 'PATCH' }),
   dispenseMedication: (medId) =>
     request('/medications/' + medId + '/dispense', { method: 'PATCH' }),
   cancelMedication: (medId) =>
@@ -97,4 +101,6 @@ export const api = {
     request('/inventory/'),
   addInventoryItem: (payload) =>
     request('/inventory/', { method: 'POST', body: JSON.stringify(payload) }),
+  listFormulary: (search = '') =>
+    request('/formulary/' + (search ? '?search=' + encodeURIComponent(search) : '')),
 };

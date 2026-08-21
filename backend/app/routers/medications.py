@@ -9,6 +9,8 @@ from app.core.rbac import require_roles
 from app.core.events import event_bus
 from app.models.medication_request import MedicationRequest
 from app.models.inventory_item import InventoryItem
+from app.models.patient import Patient
+from app.models.formulary_item import FormularyItem
 from app.schemas.medication import MedicationRequestCreate, MedicationRequestOut
 
 router = APIRouter(prefix='/medications', tags=['medications'])
@@ -40,13 +42,68 @@ def list_medications(status: Optional[str] = None, patient_id: Optional[str] = N
         query = query.filter(MedicationRequest.patient_id == patient_id)
     return query.order_by(MedicationRequest.prescribed_at.desc()).limit(100).all()
 
+@router.get('/{med_id}/safety-check')
+def safety_check(med_id: str, db: Session = Depends(get_db), user: dict = Depends(require_roles('pharmacist'))):
+    med = db.query(MedicationRequest).filter(MedicationRequest.id == med_id).first()
+    if not med:
+        raise HTTPException(status_code=404, detail='Medication request not found')
+
+    patient = db.query(Patient).filter(Patient.id == med.patient_id).first()
+    formulary_entry = db.query(FormularyItem).filter(func.lower(FormularyItem.name) == func.lower(med.medication_name)).first()
+
+    warnings = []
+    if patient and patient.allergies and formulary_entry and formulary_entry.common_allergy_class:
+        if formulary_entry.common_allergy_class.lower() in patient.allergies.lower():
+            warnings.append('ALLERGY ALERT: Patient has a documented allergy matching this medication class (' + formulary_entry.common_allergy_class + ').')
+
+    if formulary_entry and formulary_entry.is_controlled == 'yes':
+        warnings.append('This is a controlled substance. Verify prescriber authorization and follow facility protocol.')
+
+    stock_item = db.query(InventoryItem).filter(func.lower(InventoryItem.item_name) == func.lower(med.medication_name)).first()
+    if not stock_item:
+        warnings.append('No matching inventory item found. Stock cannot be automatically deducted.')
+    elif stock_item.quantity < med.quantity:
+        warnings.append('Insufficient stock: only ' + str(stock_item.quantity) + ' ' + stock_item.unit + ' available, ' + str(med.quantity) + ' requested.')
+
+    return {
+        'patient_allergies': patient.allergies if patient else None,
+        'formulary_match': formulary_entry is not None,
+        'drug_class': formulary_entry.drug_class if formulary_entry else None,
+        'is_controlled': formulary_entry.is_controlled if formulary_entry else 'unknown',
+        'stock_available': stock_item.quantity if stock_item else None,
+        'warnings': warnings,
+    }
+
+@router.patch('/{med_id}/verify', response_model=MedicationRequestOut)
+def verify_medication(med_id: str, db: Session = Depends(get_db), user: dict = Depends(require_roles('pharmacist'))):
+    med = db.query(MedicationRequest).filter(MedicationRequest.id == med_id).first()
+    if not med:
+        raise HTTPException(status_code=404, detail='Medication request not found')
+    if med.status != 'active':
+        raise HTTPException(status_code=400, detail='Only active prescriptions can be verified')
+
+    med.status = 'verified'
+    db.commit()
+    db.refresh(med)
+
+    event_bus.publish(
+        event_type='medication.verified',
+        resource_type='medication_request',
+        resource_id=str(med.id),
+        actor_id=user['user_id'],
+        actor_role=user['role'],
+        payload={'medication_name': med.medication_name},
+    )
+
+    return med
+
 @router.patch('/{med_id}/dispense', response_model=MedicationRequestOut)
 def dispense_medication(med_id: str, db: Session = Depends(get_db), user: dict = Depends(require_roles('pharmacist'))):
     med = db.query(MedicationRequest).filter(MedicationRequest.id == med_id).first()
     if not med:
         raise HTTPException(status_code=404, detail='Medication request not found')
-    if med.status != 'active':
-        raise HTTPException(status_code=400, detail='Medication is not in an active state')
+    if med.status != 'verified':
+        raise HTTPException(status_code=400, detail='Prescription must be verified before dispensing')
 
     stock_item = db.query(InventoryItem).filter(func.lower(InventoryItem.item_name) == func.lower(med.medication_name)).first()
     if stock_item:
@@ -76,8 +133,8 @@ def cancel_medication(med_id: str, db: Session = Depends(get_db), user: dict = D
     med = db.query(MedicationRequest).filter(MedicationRequest.id == med_id).first()
     if not med:
         raise HTTPException(status_code=404, detail='Medication request not found')
-    if med.status != 'active':
-        raise HTTPException(status_code=400, detail='Only active medication requests can be cancelled')
+    if med.status not in ('active', 'verified'):
+        raise HTTPException(status_code=400, detail='Only active or verified prescriptions can be cancelled')
 
     med.status = 'cancelled'
     db.commit()

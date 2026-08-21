@@ -18,5 +18,6 @@ class Patient(Base):
     address = Column(Text)
     insurance_provider = Column(Text)
     policy_number = Column(Text)
+    allergies = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

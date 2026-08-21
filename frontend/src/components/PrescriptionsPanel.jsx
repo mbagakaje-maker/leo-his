@@ -4,6 +4,8 @@ import { api } from '../lib/api';
 export default function PrescriptionsPanel({ patientId, encounterId }) {
   const [prescriptions, setPrescriptions] = useState([]);
   const [medName, setMedName] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [dosage, setDosage] = useState('');
   const [frequency, setFrequency] = useState('');
   const [route, setRoute] = useState('oral');
@@ -18,6 +20,25 @@ export default function PrescriptionsPanel({ patientId, encounterId }) {
   };
 
   useEffect(load, [encounterId]);
+
+  useEffect(() => {
+    if (medName.trim().length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      api.listFormulary(medName).then((results) => {
+        setSuggestions(results);
+        setShowSuggestions(true);
+      }).catch(() => {});
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [medName]);
+
+  const selectSuggestion = (item) => {
+    setMedName(item.name);
+    setShowSuggestions(false);
+  };
 
   const handleAdd = async () => {
     if (!medName.trim()) return;
@@ -66,8 +87,32 @@ export default function PrescriptionsPanel({ patientId, encounterId }) {
       )}
 
       <div className='grid grid-cols-2 gap-2 mb-2'>
-        <input value={medName} onChange={(e) => setMedName(e.target.value)} placeholder='Medication name'
-          className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+        <div className='relative'>
+          <input
+            value={medName}
+            onChange={(e) => setMedName(e.target.value)}
+            onFocus={() => medName.trim().length >= 2 && setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+            placeholder='Search formulary...'
+            className='w-full px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
+          />
+          {showSuggestions && suggestions.length > 0 && (
+            <div className='absolute top-full left-0 right-0 mt-1 bg-white border border-[var(--color-border)] rounded-md shadow-lg z-10 max-h-40 overflow-y-auto'>
+              {suggestions.map((s) => (
+                <button
+                  key={s.id}
+                  type='button'
+                  onMouseDown={() => selectSuggestion(s)}
+                  className='w-full text-left px-2 py-1.5 text-xs hover:bg-slate-50 border-b border-[var(--color-border)] last:border-0'
+                >
+                  <span className='font-medium'>{s.name}</span>
+                  {s.drug_class && <span className='text-slate-400'> &middot; {s.drug_class}</span>}
+                  {s.is_controlled === 'yes' && <span className='text-[var(--color-status-critical)]'> &middot; controlled</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <input value={dosage} onChange={(e) => setDosage(e.target.value)} placeholder='Dosage, e.g. 500mg'
           className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
       </div>

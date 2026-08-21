@@ -3,7 +3,7 @@ import { api } from '../lib/api';
 
 const emptyForm = {
   first_name: '', last_name: '', dob: '', gender: 'female',
-  phone: '', email: '', address: '', insurance_provider: '', policy_number: '',
+  phone: '', email: '', address: '', insurance_provider: '', policy_number: '', allergies: '',
 };
 
 export default function AddPatientPanel({ open, onClose, onCreated }) {
@@ -49,7 +49,7 @@ export default function AddPatientPanel({ open, onClose, onCreated }) {
           return;
         }
       } catch {
-        // if duplicate check fails, proceed anyway rather than blocking registration
+        // proceed if duplicate check itself fails
       }
     }
 
@@ -137,6 +137,13 @@ export default function AddPatientPanel({ open, onClose, onCreated }) {
             <label className='block text-sm font-medium text-slate-700 mb-1'>Address</label>
             <input value={form.address} onChange={update('address')}
               className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+          </div>
+
+          <div>
+            <label className='block text-sm font-medium text-slate-700 mb-1'>Known allergies</label>
+            <input value={form.allergies} onChange={update('allergies')} placeholder='e.g. penicillin, nsaid — comma separated'
+              className='w-full px-3 py-2 text-sm border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
+            <p className='text-xs text-slate-400 mt-1'>Used by pharmacy to flag potential allergy conflicts when dispensing.</p>
           </div>
 
           <div className='grid grid-cols-2 gap-4'>
