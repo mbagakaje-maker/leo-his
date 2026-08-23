@@ -3,6 +3,7 @@ import AppShell from '../components/AppShell';
 import EncounterList from '../components/EncounterList';
 import StartConsultationModal from '../components/StartConsultationModal';
 import ConsultationModal from '../components/ConsultationModal';
+import CriticalAlertBanner from '../components/CriticalAlertBanner';
 import { useAuth } from '../context/AuthContext';
 
 export default function Outpatient({ onNavigate }) {
@@ -23,6 +24,8 @@ export default function Outpatient({ onNavigate }) {
 
   return (
     <AppShell activeModule='opd' userRole={role} onNavigate={onNavigate} onSearch={setSearch} searchPlaceholder='Filter queue by patient name...'>
+      {canPractice && <CriticalAlertBanner />}
+
       <div className='flex items-center justify-end'>
         {canPractice && (
           <button

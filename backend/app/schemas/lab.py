@@ -28,14 +28,30 @@ class LabRequestOut(BaseModel):
     result_value: Optional[str] = None
     result_unit: Optional[str] = None
     reference_range: Optional[str] = None
-    abnormal: bool
-    critical: bool
+    abnormal: Optional[bool] = False
+    critical: Optional[bool] = False
     resulted_at: Optional[datetime] = None
     resulted_by: Optional[UUID] = None
     released_at: Optional[datetime] = None
     released_by: Optional[UUID] = None
+    acknowledged: Optional[bool] = False
+    acknowledged_at: Optional[datetime] = None
+    acknowledged_by: Optional[UUID] = None
     notes: Optional[str] = None
     created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class LabCatalogOut(BaseModel):
+    id: UUID
+    name: str
+    loinc_code: Optional[str] = None
+    default_unit: Optional[str] = None
+    ref_low: Optional[float] = None
+    ref_high: Optional[float] = None
+    critical_low: Optional[float] = None
+    critical_high: Optional[float] = None
 
     class Config:
         from_attributes = True

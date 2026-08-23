@@ -12,6 +12,8 @@ export default function OrdersPanel({ patientId, encounterId }) {
   const [labOrders, setLabOrders] = useState([]);
   const [orderType, setOrderType] = useState('lab');
   const [description, setDescription] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -23,6 +25,25 @@ export default function OrdersPanel({ patientId, encounterId }) {
   };
 
   useEffect(load, [encounterId]);
+
+  useEffect(() => {
+    if (orderType !== 'lab' || description.trim().length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      api.listLabCatalog(description).then((results) => {
+        setSuggestions(results);
+        setShowSuggestions(true);
+      }).catch(() => {});
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [description, orderType]);
+
+  const selectSuggestion = (item) => {
+    setDescription(item.name);
+    setShowSuggestions(false);
+  };
 
   const handleAdd = async () => {
     if (!description.trim()) return;
@@ -67,17 +88,36 @@ export default function OrdersPanel({ patientId, encounterId }) {
       <div className='flex gap-2'>
         <select
           value={orderType}
-          onChange={(e) => setOrderType(e.target.value)}
+          onChange={(e) => { setOrderType(e.target.value); setDescription(''); setShowSuggestions(false); }}
           className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
         >
           {ORDER_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
         </select>
-        <input
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder={orderType === 'lab' ? 'e.g. Full blood count' : 'e.g. Chest X-ray, or refer to cardiology'}
-          className='flex-1 px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
-        />
+        <div className='relative flex-1'>
+          <input
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            onFocus={() => orderType === 'lab' && description.trim().length >= 2 && setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+            placeholder={orderType === 'lab' ? 'Search lab test catalog...' : 'e.g. Chest X-ray, or refer to cardiology'}
+            className='w-full px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
+          />
+          {showSuggestions && suggestions.length > 0 && (
+            <div className='absolute top-full left-0 right-0 mt-1 bg-white border border-[var(--color-border)] rounded-md shadow-lg z-10 max-h-40 overflow-y-auto'>
+              {suggestions.map((s) => (
+                <button
+                  key={s.id}
+                  type='button'
+                  onMouseDown={() => selectSuggestion(s)}
+                  className='w-full text-left px-2 py-1.5 text-xs hover:bg-slate-50 border-b border-[var(--color-border)] last:border-0'
+                >
+                  <span className='font-medium'>{s.name}</span>
+                  {s.loinc_code && <span className='text-slate-400'> &middot; LOINC {s.loinc_code}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <button
           type='button'
           onClick={handleAdd}

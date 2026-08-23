@@ -21,9 +21,6 @@ export default function LabQueue({ refreshKey, onChanged }) {
   const [resultingId, setResultingId] = useState(null);
   const [resultValue, setResultValue] = useState('');
   const [resultUnit, setResultUnit] = useState('');
-  const [refRange, setRefRange] = useState('');
-  const [abnormal, setAbnormal] = useState(false);
-  const [critical, setCritical] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -57,9 +54,6 @@ export default function LabQueue({ refreshKey, onChanged }) {
     setResultingId(id);
     setResultValue('');
     setResultUnit('');
-    setRefRange('');
-    setAbnormal(false);
-    setCritical(false);
   };
 
   const submitResult = async (id) => {
@@ -69,9 +63,6 @@ export default function LabQueue({ refreshKey, onChanged }) {
       await api.enterLabResult(id, {
         result_value: resultValue,
         result_unit: resultUnit || null,
-        reference_range: refRange || null,
-        abnormal,
-        critical,
       });
       setResultingId(null);
       load();
@@ -127,7 +118,8 @@ export default function LabQueue({ refreshKey, onChanged }) {
                         Result: {l.result_value} {l.result_unit}
                       </span>
                       {l.reference_range && <span className='text-slate-400'> &middot; Ref: {l.reference_range}</span>}
-                      {l.critical && <span className='text-[var(--color-status-critical)] font-semibold'> &middot; CRITICAL</span>}
+                      {l.critical && <span className='text-[var(--color-status-critical)] font-semibold'> &middot; CRITICAL &mdash; auto-flagged</span>}
+                      {!l.critical && l.abnormal && <span className='text-[var(--color-status-pending)] font-semibold'> &middot; Abnormal &mdash; auto-flagged</span>}
                     </p>
                   )}
                 </div>
@@ -156,23 +148,16 @@ export default function LabQueue({ refreshKey, onChanged }) {
 
               {resultingId === l.id && (
                 <div className='px-4 py-3 border-t border-[var(--color-border)] bg-slate-50 space-y-2'>
-                  <div className='grid grid-cols-3 gap-2'>
+                  <p className='text-xs text-slate-500'>
+                    Enter the raw value &mdash; if this test is in the catalog with defined reference ranges, abnormal and critical flags are applied automatically.
+                  </p>
+                  <div className='grid grid-cols-2 gap-2'>
                     <input value={resultValue} onChange={(e) => setResultValue(e.target.value)} placeholder='Result value'
                       className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
-                    <input value={resultUnit} onChange={(e) => setResultUnit(e.target.value)} placeholder='Unit'
-                      className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
-                    <input value={refRange} onChange={(e) => setRefRange(e.target.value)} placeholder='Reference range'
+                    <input value={resultUnit} onChange={(e) => setResultUnit(e.target.value)} placeholder='Unit (optional, uses catalog default)'
                       className='px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]' />
                   </div>
-                  <div className='flex items-center gap-4'>
-                    <label className='flex items-center gap-1.5 text-xs text-slate-600'>
-                      <input type='checkbox' checked={abnormal} onChange={(e) => setAbnormal(e.target.checked)} />
-                      Abnormal
-                    </label>
-                    <label className='flex items-center gap-1.5 text-xs text-[var(--color-status-critical)]'>
-                      <input type='checkbox' checked={critical} onChange={(e) => setCritical(e.target.checked)} />
-                      Critical value
-                    </label>
+                  <div className='flex items-center gap-3'>
                     <button onClick={() => setResultingId(null)} className='text-xs text-slate-500 hover:underline ml-auto'>
                       Cancel
                     </button>

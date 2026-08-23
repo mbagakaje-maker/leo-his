@@ -107,6 +107,8 @@ export const api = {
     request('/labs/', { method: 'POST', body: JSON.stringify(payload) }),
   listLabRequests: (params = '') =>
     request('/labs/' + (params ? '?' + params : '')),
+  listLabCatalog: (search = '') =>
+    request('/labs/catalog' + (search ? '?search=' + encodeURIComponent(search) : '')),
   collectLabSample: (labId) =>
     request('/labs/' + labId + '/collect', { method: 'PATCH' }),
   enterLabResult: (labId, payload) =>
@@ -115,4 +117,8 @@ export const api = {
     request('/labs/' + labId + '/release', { method: 'PATCH' }),
   cancelLabRequest: (labId) =>
     request('/labs/' + labId + '/cancel', { method: 'PATCH' }),
+  listCriticalAlerts: () =>
+    request('/labs/critical-alerts'),
+  acknowledgeCritical: (labId) =>
+    request('/labs/' + labId + '/acknowledge', { method: 'PATCH' }),
 };

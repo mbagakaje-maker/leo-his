@@ -28,5 +28,9 @@ class LabRequest(Base):
     released_at = Column(DateTime, nullable=True)
     released_by = Column(UUID(as_uuid=True), nullable=True)
 
+    acknowledged = Column(Boolean, default=False)
+    acknowledged_at = Column(DateTime, nullable=True)
+    acknowledged_by = Column(UUID(as_uuid=True), nullable=True)
+
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
