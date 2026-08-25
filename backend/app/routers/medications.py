@@ -34,12 +34,14 @@ def prescribe_medication(payload: MedicationRequestCreate, db: Session = Depends
     return med
 
 @router.get('/', response_model=List[MedicationRequestOut])
-def list_medications(status: Optional[str] = None, patient_id: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(require_roles('doctor', 'clinical_officer', 'pharmacist', 'nurse', 'management'))):
+def list_medications(status: Optional[str] = None, patient_id: Optional[str] = None, admission_id: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(require_roles('doctor', 'clinical_officer', 'pharmacist', 'nurse', 'management'))):
     query = db.query(MedicationRequest)
     if status:
         query = query.filter(MedicationRequest.status == status)
     if patient_id:
         query = query.filter(MedicationRequest.patient_id == patient_id)
+    if admission_id:
+        query = query.filter(MedicationRequest.admission_id == admission_id)
     return query.order_by(MedicationRequest.prescribed_at.desc()).limit(100).all()
 
 @router.get('/{med_id}/safety-check')

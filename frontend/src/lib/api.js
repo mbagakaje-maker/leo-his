@@ -121,4 +121,20 @@ export const api = {
     request('/labs/critical-alerts'),
   acknowledgeCritical: (labId) =>
     request('/labs/' + labId + '/acknowledge', { method: 'PATCH' }),
+  listWards: () =>
+    request('/inpatient/wards'),
+  listBeds: (params = '') =>
+    request('/inpatient/beds' + (params ? '?' + params : '')),
+  admitPatient: (payload) =>
+    request('/inpatient/admissions', { method: 'POST', body: JSON.stringify(payload) }),
+  listAdmissions: (params = '') =>
+    request('/inpatient/admissions' + (params ? '?' + params : '')),
+  transferPatient: (admissionId, payload) =>
+    request('/inpatient/admissions/' + admissionId + '/transfer', { method: 'PATCH', body: JSON.stringify(payload) }),
+  addWardRound: (payload) =>
+    request('/inpatient/rounds', { method: 'POST', body: JSON.stringify(payload) }),
+  listWardRounds: (admissionId) =>
+    request('/inpatient/rounds?admission_id=' + admissionId),
+  dischargePatient: (admissionId, payload) =>
+    request('/inpatient/admissions/' + admissionId + '/discharge', { method: 'PATCH', body: JSON.stringify(payload) }),
 };

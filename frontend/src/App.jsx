@@ -7,6 +7,7 @@ import Settings from './pages/Settings';
 import Outpatient from './pages/Outpatient';
 import Pharmacy from './pages/Pharmacy';
 import Laboratory from './pages/Laboratory';
+import Inpatient from './pages/Inpatient';
 
 const PAGES = {
   reception: Reception,
@@ -15,6 +16,7 @@ const PAGES = {
   opd: Outpatient,
   pharmacy: Pharmacy,
   lab: Laboratory,
+  ipd: Inpatient,
 };
 
 const DEFAULT_LANDING = {

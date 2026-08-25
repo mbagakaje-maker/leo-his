@@ -10,12 +10,11 @@ from app.schemas.order import OrderCreate, OrderOut
 
 router = APIRouter(prefix='/orders', tags=['orders'])
 
-CLINICAL_ROLES = ('doctor', 'clinical_officer')
-
 @router.post('/', response_model=OrderOut)
-def create_order(payload: OrderCreate, db: Session = Depends(get_db), user: dict = Depends(require_roles(*CLINICAL_ROLES))):
+def create_order(payload: OrderCreate, db: Session = Depends(get_db), user: dict = Depends(require_roles('doctor', 'clinical_officer'))):
     order = EncounterOrder(
         encounter_id=payload.encounter_id,
+        admission_id=payload.admission_id,
         patient_id=payload.patient_id,
         order_type=payload.order_type,
         description=payload.description,
@@ -38,10 +37,12 @@ def create_order(payload: OrderCreate, db: Session = Depends(get_db), user: dict
     return order
 
 @router.get('/', response_model=List[OrderOut])
-def list_orders(encounter_id: Optional[str] = None, patient_id: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(require_roles(*CLINICAL_ROLES, 'nurse', 'labtech', 'radiologist', 'pharmacist', 'management'))):
+def list_orders(encounter_id: Optional[str] = None, admission_id: Optional[str] = None, patient_id: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(require_roles('doctor', 'clinical_officer', 'nurse', 'labtech', 'radiologist', 'pharmacist', 'management'))):
     query = db.query(EncounterOrder)
     if encounter_id:
         query = query.filter(EncounterOrder.encounter_id == encounter_id)
+    if admission_id:
+        query = query.filter(EncounterOrder.admission_id == admission_id)
     if patient_id:
         query = query.filter(EncounterOrder.patient_id == patient_id)
     return query.order_by(EncounterOrder.created_at.desc()).all()

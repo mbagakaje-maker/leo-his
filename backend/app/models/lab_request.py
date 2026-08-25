@@ -10,6 +10,7 @@ class LabRequest(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     patient_id = Column(UUID(as_uuid=True))
     encounter_id = Column(UUID(as_uuid=True), nullable=True)
+    admission_id = Column(UUID(as_uuid=True), nullable=True)
     ordered_by = Column(UUID(as_uuid=True))
     test_name = Column(Text)
     status = Column(Text, default="ordered")

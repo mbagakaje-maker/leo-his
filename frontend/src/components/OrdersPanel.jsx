@@ -7,7 +7,7 @@ const ORDER_TYPES = [
   { key: 'referral', label: 'Referral' },
 ];
 
-export default function OrdersPanel({ patientId, encounterId }) {
+export default function OrdersPanel({ patientId, encounterId, admissionId }) {
   const [orders, setOrders] = useState([]);
   const [labOrders, setLabOrders] = useState([]);
   const [orderType, setOrderType] = useState('lab');
@@ -17,14 +17,16 @@ export default function OrdersPanel({ patientId, encounterId }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const scopeParam = admissionId ? 'admission_id=' + admissionId : 'encounter_id=' + encounterId;
+
   const load = () => {
-    api.listOrders('encounter_id=' + encounterId).then(setOrders).catch(() => {});
+    api.listOrders(scopeParam).then(setOrders).catch(() => {});
     api.listLabRequests('patient_id=' + patientId).then((all) => {
-      setLabOrders(all.filter((l) => l.encounter_id === encounterId));
+      setLabOrders(all.filter((l) => (admissionId ? l.admission_id === admissionId : l.encounter_id === encounterId)));
     }).catch(() => {});
   };
 
-  useEffect(load, [encounterId]);
+  useEffect(load, [encounterId, admissionId]);
 
   useEffect(() => {
     if (orderType !== 'lab' || description.trim().length < 2) {
@@ -51,9 +53,20 @@ export default function OrdersPanel({ patientId, encounterId }) {
     setSaving(true);
     try {
       if (orderType === 'lab') {
-        await api.createLabRequest({ patient_id: patientId, encounter_id: encounterId, test_name: description });
+        await api.createLabRequest({
+          patient_id: patientId,
+          encounter_id: encounterId || null,
+          admission_id: admissionId || null,
+          test_name: description,
+        });
       } else {
-        await api.createOrder({ encounter_id: encounterId, patient_id: patientId, order_type: orderType, description });
+        await api.createOrder({
+          encounter_id: encounterId || null,
+          admission_id: admissionId || null,
+          patient_id: patientId,
+          order_type: orderType,
+          description,
+        });
       }
       setDescription('');
       load();

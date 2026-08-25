@@ -5,7 +5,8 @@ from typing import Optional
 
 class ObservationCreate(BaseModel):
     patient_id: UUID
-    encounter_id: UUID
+    encounter_id: Optional[UUID] = None
+    admission_id: Optional[UUID] = None
     code: str
     value: str
     unit: Optional[str] = None
@@ -15,7 +16,8 @@ class ObservationCreate(BaseModel):
 class ObservationOut(BaseModel):
     id: UUID
     patient_id: UUID
-    encounter_id: UUID
+    encounter_id: Optional[UUID] = None
+    admission_id: Optional[UUID] = None
     code: str
     value: str
     unit: Optional[str] = None

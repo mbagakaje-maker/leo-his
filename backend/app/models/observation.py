@@ -9,7 +9,8 @@ class Observation(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     patient_id = Column(UUID(as_uuid=True))
-    encounter_id = Column(UUID(as_uuid=True))
+    encounter_id = Column(UUID(as_uuid=True), nullable=True)
+    admission_id = Column(UUID(as_uuid=True), nullable=True)
     code = Column(Text)
     value = Column(Text)
     unit = Column(Text, nullable=True)

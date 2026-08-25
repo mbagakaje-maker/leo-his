@@ -6,6 +6,7 @@ from typing import Optional
 class LabRequestCreate(BaseModel):
     patient_id: UUID
     encounter_id: Optional[UUID] = None
+    admission_id: Optional[UUID] = None
     test_name: str
     notes: Optional[str] = None
 
@@ -20,6 +21,7 @@ class LabRequestOut(BaseModel):
     id: UUID
     patient_id: UUID
     encounter_id: Optional[UUID] = None
+    admission_id: Optional[UUID] = None
     ordered_by: Optional[UUID] = None
     test_name: str
     status: str

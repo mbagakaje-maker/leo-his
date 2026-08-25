@@ -8,7 +8,8 @@ class EncounterOrder(Base):
     __tablename__ = "encounter_order"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    encounter_id = Column(UUID(as_uuid=True))
+    encounter_id = Column(UUID(as_uuid=True), nullable=True)
+    admission_id = Column(UUID(as_uuid=True), nullable=True)
     patient_id = Column(UUID(as_uuid=True))
     order_type = Column(Text)
     description = Column(Text)

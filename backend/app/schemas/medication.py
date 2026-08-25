@@ -6,6 +6,7 @@ from typing import Optional
 class MedicationRequestCreate(BaseModel):
     patient_id: UUID
     encounter_id: Optional[UUID] = None
+    admission_id: Optional[UUID] = None
     medication_name: str
     dosage: Optional[str] = None
     frequency: Optional[str] = None
@@ -16,6 +17,7 @@ class MedicationRequestOut(BaseModel):
     id: UUID
     patient_id: UUID
     encounter_id: Optional[UUID] = None
+    admission_id: Optional[UUID] = None
     prescriber_id: Optional[UUID] = None
     medication_name: str
     dosage: Optional[str] = None

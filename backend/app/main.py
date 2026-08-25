@@ -4,7 +4,7 @@ from sqlalchemy import text
 from app.core.database import engine
 from app.core.events import event_bus
 from app.core.audit import log_event_to_audit
-from app.routers import auth, test_rbac, patients, appointments, users, audit, reports, encounters, observations, orders, reception_reports, inventory, medications, formulary, labs
+from app.routers import auth, test_rbac, patients, appointments, users, audit, reports, encounters, observations, orders, reception_reports, inventory, medications, formulary, labs, inpatient
 
 app = FastAPI(title="Leo HIS API", version="0.1.0")
 
@@ -33,6 +33,7 @@ app.include_router(inventory.router)
 app.include_router(medications.router)
 app.include_router(formulary.router)
 app.include_router(labs.router)
+app.include_router(inpatient.router)
 
 @app.get("/")
 def read_root():

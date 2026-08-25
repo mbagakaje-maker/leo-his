@@ -10,3 +10,6 @@ from app.models.medication_request import MedicationRequest
 from app.models.formulary_item import FormularyItem
 from app.models.lab_request import LabRequest
 from app.models.lab_test_catalog import LabTestCatalog
+from app.models.ward import Ward, Bed
+from app.models.admission import Admission
+from app.models.ward_round import WardRound

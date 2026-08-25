@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
-export default function PrescriptionsPanel({ patientId, encounterId }) {
+export default function PrescriptionsPanel({ patientId, encounterId, admissionId }) {
   const [prescriptions, setPrescriptions] = useState([]);
   const [medName, setMedName] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -14,12 +14,13 @@ export default function PrescriptionsPanel({ patientId, encounterId }) {
   const [error, setError] = useState('');
 
   const load = () => {
-    api.listMedications('patient_id=' + patientId).then((all) => {
-      setPrescriptions(all.filter((m) => m.encounter_id === encounterId));
+    const scopeParam = admissionId ? 'admission_id=' + admissionId : 'patient_id=' + patientId;
+    api.listMedications(scopeParam).then((all) => {
+      setPrescriptions(admissionId ? all : all.filter((m) => m.encounter_id === encounterId));
     }).catch(() => {});
   };
 
-  useEffect(load, [encounterId]);
+  useEffect(load, [encounterId, admissionId]);
 
   useEffect(() => {
     if (medName.trim().length < 2) {
@@ -47,7 +48,8 @@ export default function PrescriptionsPanel({ patientId, encounterId }) {
     try {
       await api.prescribeMedication({
         patient_id: patientId,
-        encounter_id: encounterId,
+        encounter_id: encounterId || null,
+        admission_id: admissionId || null,
         medication_name: medName,
         dosage,
         frequency,

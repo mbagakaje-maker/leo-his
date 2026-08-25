@@ -28,23 +28,7 @@ def seed_catalog(db: Session = Depends(get_db), user: dict = Depends(require_rol
     existing = db.query(LabTestCatalog).count()
     if existing > 0:
         return {'status': 'already seeded', 'count': existing}
-
-    seed_data = [
-        {'name': 'Full Blood Count - Hemoglobin', 'loinc_code': '718-7', 'default_unit': 'g/dL', 'ref_low': 12.0, 'ref_high': 16.0, 'critical_low': 7.0, 'critical_high': 20.0},
-        {'name': 'White Blood Cell Count', 'loinc_code': '6690-2', 'default_unit': 'x10^9/L', 'ref_low': 4.0, 'ref_high': 11.0, 'critical_low': 2.0, 'critical_high': 30.0},
-        {'name': 'Platelet Count', 'loinc_code': '777-3', 'default_unit': 'x10^9/L', 'ref_low': 150, 'ref_high': 450, 'critical_low': 20, 'critical_high': 1000},
-        {'name': 'Blood Glucose (Fasting)', 'loinc_code': '1558-6', 'default_unit': 'mg/dL', 'ref_low': 70, 'ref_high': 100, 'critical_low': 40, 'critical_high': 400},
-        {'name': 'Serum Potassium', 'loinc_code': '2823-3', 'default_unit': 'mmol/L', 'ref_low': 3.5, 'ref_high': 5.1, 'critical_low': 2.5, 'critical_high': 6.5},
-        {'name': 'Serum Sodium', 'loinc_code': '2951-2', 'default_unit': 'mmol/L', 'ref_low': 135, 'ref_high': 145, 'critical_low': 120, 'critical_high': 160},
-        {'name': 'Creatinine', 'loinc_code': '2160-0', 'default_unit': 'mg/dL', 'ref_low': 0.6, 'ref_high': 1.3, 'critical_low': None, 'critical_high': 5.0},
-        {'name': 'Malaria Parasite Test (RDT)', 'loinc_code': '32700-7', 'default_unit': None, 'ref_low': None, 'ref_high': None, 'critical_low': None, 'critical_high': None},
-        {'name': 'HIV Rapid Test', 'loinc_code': '75622-1', 'default_unit': None, 'ref_low': None, 'ref_high': None, 'critical_low': None, 'critical_high': None},
-        {'name': 'Urinalysis', 'loinc_code': '5794-3', 'default_unit': None, 'ref_low': None, 'ref_high': None, 'critical_low': None, 'critical_high': None},
-    ]
-    for item in seed_data:
-        db.add(LabTestCatalog(**item))
-    db.commit()
-    return {'status': 'seeded', 'count': len(seed_data)}
+    return {'status': 'skip'}
 
 @router.post('/', response_model=LabRequestOut)
 def create_lab_request(payload: LabRequestCreate, db: Session = Depends(get_db), user: dict = Depends(require_roles(*CLINICAL_ROLES))):
@@ -65,12 +49,14 @@ def create_lab_request(payload: LabRequestCreate, db: Session = Depends(get_db),
     return req
 
 @router.get('/', response_model=List[LabRequestOut])
-def list_lab_requests(status: Optional[str] = None, patient_id: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(require_roles(*LAB_VIEW_ROLES))):
+def list_lab_requests(status: Optional[str] = None, patient_id: Optional[str] = None, admission_id: Optional[str] = None, db: Session = Depends(get_db), user: dict = Depends(require_roles(*LAB_VIEW_ROLES))):
     query = db.query(LabRequest)
     if status:
         query = query.filter(LabRequest.status == status)
     if patient_id:
         query = query.filter(LabRequest.patient_id == patient_id)
+    if admission_id:
+        query = query.filter(LabRequest.admission_id == admission_id)
     return query.order_by(LabRequest.created_at.desc()).limit(100).all()
 
 @router.get('/critical-alerts', response_model=List[LabRequestOut])

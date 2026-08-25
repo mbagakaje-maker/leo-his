@@ -10,7 +10,7 @@ const VITAL_FIELDS = [
   { code: '59408-5', label: 'Oxygen saturation', unit: '%', min: 95, max: 100 },
 ];
 
-export default function VitalsPanel({ patientId, encounterId, onSaved }) {
+export default function VitalsPanel({ patientId, encounterId, admissionId, onSaved }) {
   const [values, setValues] = useState({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -28,7 +28,8 @@ export default function VitalsPanel({ patientId, encounterId, onSaved }) {
         const abnormal = num < field.min || num > field.max;
         await api.recordObservation({
           patient_id: patientId,
-          encounter_id: encounterId,
+          encounter_id: encounterId || null,
+          admission_id: admissionId || null,
           code: field.code,
           value: values[field.code],
           unit: field.unit,

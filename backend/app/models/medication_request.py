@@ -10,6 +10,7 @@ class MedicationRequest(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     patient_id = Column(UUID(as_uuid=True))
     encounter_id = Column(UUID(as_uuid=True), nullable=True)
+    admission_id = Column(UUID(as_uuid=True), nullable=True)
     prescriber_id = Column(UUID(as_uuid=True))
     medication_name = Column(Text)
     dosage = Column(Text, nullable=True)
