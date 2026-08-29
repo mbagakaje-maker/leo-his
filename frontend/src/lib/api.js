@@ -137,4 +137,22 @@ export const api = {
     request('/inpatient/rounds?admission_id=' + admissionId),
   dischargePatient: (admissionId, payload) =>
     request('/inpatient/admissions/' + admissionId + '/discharge', { method: 'PATCH', body: JSON.stringify(payload) }),
+  createRadiologyRequest: (payload) =>
+    request('/radiology/', { method: 'POST', body: JSON.stringify(payload) }),
+  listRadiologyRequests: (params = '') =>
+    request('/radiology/' + (params ? '?' + params : '')),
+  scheduleRadiologyStudy: (radId) =>
+    request('/radiology/' + radId + '/schedule', { method: 'PATCH' }),
+  performRadiologyStudy: (radId) =>
+    request('/radiology/' + radId + '/perform', { method: 'PATCH' }),
+  enterRadiologyReport: (radId, payload) =>
+    request('/radiology/' + radId + '/report', { method: 'PATCH', body: JSON.stringify(payload) }),
+  releaseRadiologyReport: (radId) =>
+    request('/radiology/' + radId + '/release', { method: 'PATCH' }),
+  cancelRadiologyRequest: (radId) =>
+    request('/radiology/' + radId + '/cancel', { method: 'PATCH' }),
+  listRadiologyCriticalAlerts: () =>
+    request('/radiology/critical-alerts'),
+  acknowledgeRadiologyCritical: (radId) =>
+    request('/radiology/' + radId + '/acknowledge', { method: 'PATCH' }),
 };

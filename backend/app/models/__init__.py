@@ -13,3 +13,4 @@ from app.models.lab_test_catalog import LabTestCatalog
 from app.models.ward import Ward, Bed
 from app.models.admission import Admission
 from app.models.ward_round import WardRound
+from app.models.radiology_request import RadiologyRequest

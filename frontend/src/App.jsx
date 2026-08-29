@@ -8,6 +8,7 @@ import Outpatient from './pages/Outpatient';
 import Pharmacy from './pages/Pharmacy';
 import Laboratory from './pages/Laboratory';
 import Inpatient from './pages/Inpatient';
+import Radiology from './pages/Radiology';
 
 const PAGES = {
   reception: Reception,
@@ -17,6 +18,7 @@ const PAGES = {
   pharmacy: Pharmacy,
   lab: Laboratory,
   ipd: Inpatient,
+  radiology: Radiology,
 };
 
 const DEFAULT_LANDING = {
@@ -26,7 +28,7 @@ const DEFAULT_LANDING = {
   clinical_officer: 'opd',
   nurse: 'opd',
   labtech: 'lab',
-  radiologist: 'opd',
+  radiologist: 'radiology',
   pharmacist: 'pharmacy',
   physiotherapist: 'opd',
   management: 'reception',

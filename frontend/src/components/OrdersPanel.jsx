@@ -7,9 +7,12 @@ const ORDER_TYPES = [
   { key: 'referral', label: 'Referral' },
 ];
 
+const RADIOLOGY_STUDIES = ['X-ray Chest', 'X-ray Limb', 'Ultrasound Abdomen', 'CT Scan Head', 'MRI Spine', 'Mammogram'];
+
 export default function OrdersPanel({ patientId, encounterId, admissionId }) {
   const [orders, setOrders] = useState([]);
   const [labOrders, setLabOrders] = useState([]);
+  const [radOrders, setRadOrders] = useState([]);
   const [orderType, setOrderType] = useState('lab');
   const [description, setDescription] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -24,22 +27,29 @@ export default function OrdersPanel({ patientId, encounterId, admissionId }) {
     api.listLabRequests('patient_id=' + patientId).then((all) => {
       setLabOrders(all.filter((l) => (admissionId ? l.admission_id === admissionId : l.encounter_id === encounterId)));
     }).catch(() => {});
+    api.listRadiologyRequests('patient_id=' + patientId).then((all) => {
+      setRadOrders(all.filter((r) => (admissionId ? r.admission_id === admissionId : r.encounter_id === encounterId)));
+    }).catch(() => {});
   };
 
   useEffect(load, [encounterId, admissionId]);
 
   useEffect(() => {
-    if (orderType !== 'lab' || description.trim().length < 2) {
+    if (orderType === 'lab' && description.trim().length >= 2) {
+      const timer = setTimeout(() => {
+        api.listLabCatalog(description).then((results) => {
+          setSuggestions(results);
+          setShowSuggestions(true);
+        }).catch(() => {});
+      }, 200);
+      return () => clearTimeout(timer);
+    } else if (orderType === 'radiology' && description.trim().length >= 1) {
+      const filtered = RADIOLOGY_STUDIES.filter((s) => s.toLowerCase().includes(description.toLowerCase()));
+      setSuggestions(filtered.map((s) => ({ id: s, name: s })));
+      setShowSuggestions(filtered.length > 0);
+    } else {
       setSuggestions([]);
-      return;
     }
-    const timer = setTimeout(() => {
-      api.listLabCatalog(description).then((results) => {
-        setSuggestions(results);
-        setShowSuggestions(true);
-      }).catch(() => {});
-    }, 200);
-    return () => clearTimeout(timer);
   }, [description, orderType]);
 
   const selectSuggestion = (item) => {
@@ -58,6 +68,13 @@ export default function OrdersPanel({ patientId, encounterId, admissionId }) {
           encounter_id: encounterId || null,
           admission_id: admissionId || null,
           test_name: description,
+        });
+      } else if (orderType === 'radiology') {
+        await api.createRadiologyRequest({
+          patient_id: patientId,
+          encounter_id: encounterId || null,
+          admission_id: admissionId || null,
+          study_type: description,
         });
       } else {
         await api.createOrder({
@@ -81,11 +98,17 @@ export default function OrdersPanel({ patientId, encounterId, admissionId }) {
     <div className='border border-[var(--color-border)] rounded-md p-4'>
       <p className='text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3'>Orders</p>
 
-      {(labOrders.length > 0 || orders.length > 0) && (
+      {(labOrders.length > 0 || radOrders.length > 0 || orders.length > 0) && (
         <div className='space-y-1.5 mb-3'>
           {labOrders.map((o) => (
             <div key={o.id} className='flex items-center justify-between text-xs bg-slate-50 rounded px-2 py-1.5'>
               <span className='text-slate-700'><span className='font-medium'>Lab</span> &mdash; {o.test_name}</span>
+              <span className='text-slate-400 capitalize'>{o.status}</span>
+            </div>
+          ))}
+          {radOrders.map((o) => (
+            <div key={o.id} className='flex items-center justify-between text-xs bg-slate-50 rounded px-2 py-1.5'>
+              <span className='text-slate-700'><span className='font-medium'>Imaging</span> &mdash; {o.study_type}</span>
               <span className='text-slate-400 capitalize'>{o.status}</span>
             </div>
           ))}
@@ -110,9 +133,13 @@ export default function OrdersPanel({ patientId, encounterId, admissionId }) {
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            onFocus={() => orderType === 'lab' && description.trim().length >= 2 && setShowSuggestions(true)}
+            onFocus={() => description.trim().length >= 1 && setShowSuggestions(true)}
             onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-            placeholder={orderType === 'lab' ? 'Search lab test catalog...' : 'e.g. Chest X-ray, or refer to cardiology'}
+            placeholder={
+              orderType === 'lab' ? 'Search lab test catalog...' :
+              orderType === 'radiology' ? 'e.g. X-ray Chest, CT Scan Head...' :
+              'e.g. Refer to cardiology'
+            }
             className='w-full px-2 py-1.5 text-xs border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
           />
           {showSuggestions && suggestions.length > 0 && (
