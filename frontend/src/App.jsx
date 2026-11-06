@@ -9,6 +9,9 @@ import Pharmacy from './pages/Pharmacy';
 import Laboratory from './pages/Laboratory';
 import Inpatient from './pages/Inpatient';
 import Radiology from './pages/Radiology';
+import Accounts from './pages/Accounts';
+import SupplyChain from './pages/SupplyChain';
+import HumanResources from './pages/HumanResources';
 
 const PAGES = {
   reception: Reception,
@@ -19,6 +22,15 @@ const PAGES = {
   lab: Laboratory,
   ipd: Inpatient,
   radiology: Radiology,
+  accounts: Accounts,
+  supplychain: SupplyChain,
+  supply: SupplyChain,
+  supply_chain: SupplyChain,
+  'supply-chain': SupplyChain,
+  hr: HumanResources,
+  humanresources: HumanResources,
+  human_resources: HumanResources,
+  'human-resources': HumanResources,
 };
 
 const DEFAULT_LANDING = {
@@ -32,10 +44,10 @@ const DEFAULT_LANDING = {
   pharmacist: 'pharmacy',
   physiotherapist: 'opd',
   management: 'reception',
-  accounts: 'reception',
+  accounts: 'accounts',
   reception: 'reception',
-  hr: 'reception',
-  supplychain: 'pharmacy',
+  hr: 'hr',
+  supplychain: 'supplychain',
 };
 
 function AppContent() {

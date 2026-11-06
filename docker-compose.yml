@@ -1,0 +1,17 @@
+﻿services:
+  db:
+    image: ankane/pgvector:latest
+    container_name: leo-his-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: leo_admin
+      POSTGRES_PASSWORD: ${LEO_DB_PASSWORD:-leo_dev_password}
+      POSTGRES_DB: leo_his
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - leo_his_pgdata:/var/lib/postgresql/data
+
+volumes:
+  leo_his_pgdata:
+    name: leo_his_pgdata

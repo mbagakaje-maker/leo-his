@@ -12,6 +12,7 @@ from app.models.inventory_item import InventoryItem
 from app.models.patient import Patient
 from app.models.formulary_item import FormularyItem
 from app.schemas.medication import MedicationRequestCreate, MedicationRequestOut
+from app.services.stock import consume_fefo, InsufficientStock, log_unmet_demand, load_batches, stock_position
 
 router = APIRouter(prefix='/medications', tags=['medications'])
 
@@ -62,17 +63,24 @@ def safety_check(med_id: str, db: Session = Depends(get_db), user: dict = Depend
         warnings.append('This is a controlled substance. Verify prescriber authorization and follow facility protocol.')
 
     stock_item = db.query(InventoryItem).filter(func.lower(InventoryItem.item_name) == func.lower(med.medication_name)).first()
+    usable = None
     if not stock_item:
         warnings.append('No matching inventory item found. Stock cannot be automatically deducted.')
-    elif stock_item.quantity < med.quantity:
-        warnings.append('Insufficient stock: only ' + str(stock_item.quantity) + ' ' + stock_item.unit + ' available, ' + str(med.quantity) + ' requested.')
+    else:
+        pos = stock_position(stock_item, load_batches(db, stock_item.id))
+        usable = pos['usable']
+        if usable < med.quantity:
+            message = 'Insufficient usable stock: only ' + str(usable) + ' ' + str(stock_item.unit) + ' available, ' + str(med.quantity) + ' requested.'
+            if pos['on_hand'] > usable:
+                message += ' ' + str(pos['on_hand'] - usable) + ' on hand are expired or quarantined.'
+            warnings.append(message)
 
     return {
         'patient_allergies': patient.allergies if patient else None,
         'formulary_match': formulary_entry is not None,
         'drug_class': formulary_entry.drug_class if formulary_entry else None,
         'is_controlled': formulary_entry.is_controlled if formulary_entry else 'unknown',
-        'stock_available': stock_item.quantity if stock_item else None,
+        'stock_available': usable,
         'warnings': warnings,
     }
 
@@ -109,9 +117,16 @@ def dispense_medication(med_id: str, db: Session = Depends(get_db), user: dict =
 
     stock_item = db.query(InventoryItem).filter(func.lower(InventoryItem.item_name) == func.lower(med.medication_name)).first()
     if stock_item:
-        if stock_item.quantity < med.quantity:
-            raise HTTPException(status_code=400, detail='Insufficient stock: only ' + str(stock_item.quantity) + ' ' + stock_item.unit + ' available')
-        stock_item.quantity -= med.quantity
+        try:
+            consume_fefo(
+                db, stock_item, med.quantity, 'dispensed', user['user_id'],
+                department='Pharmacy', purpose='Dispensed to patient',
+                reference_type='medication_request', reference_id=med.id,
+            )
+        except InsufficientStock as exc:
+            log_unmet_demand(db, stock_item, med.quantity)
+            db.commit()
+            raise HTTPException(status_code=400, detail=str(exc))
 
     med.status = 'dispensed'
     med.dispensed_at = datetime.utcnow()

@@ -155,4 +155,34 @@ export const api = {
     request('/radiology/critical-alerts'),
   acknowledgeRadiologyCritical: (radId) =>
     request('/radiology/' + radId + '/acknowledge', { method: 'PATCH' }),
+  createInvoice: (payload) =>
+    request('/billing/invoices', { method: 'POST', body: JSON.stringify(payload) }),
+  listInvoices: (params = '') =>
+    request('/billing/invoices' + (params ? '?' + params : '')),
+  getInvoice: (invoiceId) =>
+    request('/billing/invoices/' + invoiceId),
+  downloadInvoicePdf: (invoiceId, invoiceNumber) =>
+    downloadFile('/billing/invoices/' + invoiceId + '/pdf', invoiceNumber + '.pdf'),
+  recordPayment: (payload) =>
+    request('/billing/payments', { method: 'POST', body: JSON.stringify(payload) }),
+  listPayments: (params = '') =>
+    request('/billing/payments' + (params ? '?' + params : '')),
+  downloadReceiptPdf: (paymentId) =>
+    downloadFile('/billing/payments/' + paymentId + '/receipt-pdf', 'receipt-' + paymentId.slice(0, 8) + '.pdf'),
+  submitClaim: (payload) =>
+    request('/claims/', { method: 'POST', body: JSON.stringify(payload) }),
+  listClaims: (params = '') =>
+    request('/claims/' + (params ? '?' + params : '')),
+  resolveClaim: (claimId, payload) =>
+    request('/claims/' + claimId + '/resolve', { method: 'PATCH', body: JSON.stringify(payload) }),
+  listExpenseCategories: () =>
+    request('/expenses/categories'),
+  createExpense: (payload) =>
+    request('/expenses/', { method: 'POST', body: JSON.stringify(payload) }),
+  listExpenses: (params = '') =>
+    request('/expenses/' + (params ? '?' + params : '')),
+  financeSummary: (period) =>
+    request('/reports/finance/summary?period=' + period),
+  downloadFinanceReport: (period) =>
+    downloadFile('/reports/finance?period=' + period, 'leo-finance-report-' + period + '.pdf'),
 };

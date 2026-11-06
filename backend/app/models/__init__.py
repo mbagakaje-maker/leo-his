@@ -14,3 +14,15 @@ from app.models.ward import Ward, Bed
 from app.models.admission import Admission
 from app.models.ward_round import WardRound
 from app.models.radiology_request import RadiologyRequest
+from app.models.invoice import Invoice
+from app.models.payment import Payment
+from app.models.insurance_claim import InsuranceClaim
+from app.models.expense import Expense
+from app.models.supply import (
+    Supplier, ItemPolicy, StockBatch, StockMovement, PurchaseOrder, GoodsReceipt,
+    StockRequisition, StockoutEvent, ProcurementRecommendation, ItemSubstitute,
+)
+from app.models.hr import (
+    Staff, StaffCredential, StaffHistory, LeaveType, LeaveRequest, LeaveAdjustment,
+    PublicHoliday, ShiftTemplate, RosterEntry, Attendance,
+)

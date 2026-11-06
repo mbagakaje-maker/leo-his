@@ -1,14 +1,40 @@
-﻿# Python
-__pycache__/
-*.pyc
-venv/
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
 
 # Node
 node_modules/
+frontend/node_modules/
+frontend/dist/
 dist/
 build/
 
-# Editor
+# Editors
 .vscode/
+.idea/
+
+# Logs and generated files
 *.log
+*.pem
+*.key
+*.pdf
+!docs/**/*.pdf
+
+# Operating system
+.DS_Store
+Thumbs.db
